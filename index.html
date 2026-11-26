@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日商簿記2級 CBT対策アプリ | 90分模擬試験・分野別トレーニング</title>
+  <meta name="description" content="日商簿記2級ネット試験（CBT方式）に完全対応した対策Webアプリ。90分・100点満点の模擬試験2回分、商業簿記・工業簿記の分野別演習、簿記用内蔵電卓、計算メモ、弱点分析を搭載。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand" data-nav="home" aria-label="ホームへ戻る">
+        <span class="brand-mark">簿2</span>
+        <span class="brand-text">
+          <span class="brand-title">日商簿記2級 CBT対策</span>
+          <span class="brand-sub">ネット試験 模擬・分野別トレーニング</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="メインナビゲーション">
+        <button type="button" class="nav-btn active" data-nav="home">ホーム</button>
+        <button type="button" class="nav-btn" data-nav="mock">CBT模擬試験</button>
+        <button type="button" class="nav-btn" data-nav="practice">分野別演習</button>
+        <button type="button" class="nav-btn" data-nav="analytics">成績・弱点</button>
+      </nav>
+
+      <div class="header-tools">
+        <button type="button" id="toggle-memo-btn" class="tool-toggle-btn" title="計算用紙メモを開く">
+          計算メモ
+        </button>
+        <button type="button" id="toggle-calc-btn" class="tool-toggle-btn" title="簿記用電卓を開く">
+          電卓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main" aria-live="polite"></main>
+
+  <!-- Floating Calculator -->
+  <aside id="calc-panel" class="floating-panel calc-panel" hidden aria-label="簿記用電卓">
+    <div id="calc-header" class="floating-header">
+      <span>簿記用電卓（ドラッグ移動可）</span>
+      <button type="button" id="calc-close-btn" class="floating-close" aria-label="電卓を閉じる">×</button>
+    </div>
+    <div class="calc-screen">
+      <div class="calc-screen-top">
+        <div class="calc-badges">
+          <span id="calc-mem-badge" class="calc-badge">M</span>
+          <span id="calc-gt-badge" class="calc-badge">GT</span>
+        </div>
+        <span id="calc-expr" class="tabular">&nbsp;</span>
+      </div>
+      <div id="calc-display" class="calc-display-num">0</div>
+    </div>
+    <div class="calc-keys">
+      <button type="button" class="calc-btn mem" data-calc="MC">MC</button>
+      <button type="button" class="calc-btn mem" data-calc="MR">MR</button>
+      <button type="button" class="calc-btn mem" data-calc="M-">M-</button>
+      <button type="button" class="calc-btn mem" data-calc="M+">M+</button>
+
+      <button type="button" class="calc-btn ac" data-calc="AC">AC</button>
+      <button type="button" class="calc-btn" data-calc="C">C</button>
+      <button type="button" class="calc-btn mem" data-calc="GT">GT</button>
+      <button type="button" class="calc-btn op" data-calc="/">÷</button>
+
+      <button type="button" class="calc-btn" data-calc="7">7</button>
+      <button type="button" class="calc-btn" data-calc="8">8</button>
+      <button type="button" class="calc-btn" data-calc="9">9</button>
+      <button type="button" class="calc-btn op" data-calc="*">×</button>
+
+      <button type="button" class="calc-btn" data-calc="4">4</button>
+      <button type="button" class="calc-btn" data-calc="5">5</button>
+      <button type="button" class="calc-btn" data-calc="6">6</button>
+      <button type="button" class="calc-btn op" data-calc="-">−</button>
+
+      <button type="button" class="calc-btn" data-calc="1">1</button>
+      <button type="button" class="calc-btn" data-calc="2">2</button>
+      <button type="button" class="calc-btn" data-calc="3">3</button>
+      <button type="button" class="calc-btn op" data-calc="+">+</button>
+
+      <button type="button" class="calc-btn" data-calc="0">0</button>
+      <button type="button" class="calc-btn" data-calc="00">00</button>
+      <button type="button" class="calc-btn" data-calc=".">.</button>
+      <button type="button" class="calc-btn eq" data-calc="=">=</button>
+
+      <button type="button" class="calc-btn mem" data-calc="SIGN">+/-</button>
+      <button type="button" class="calc-btn mem" data-calc="%">%</button>
+      <button type="button" class="calc-btn mem" data-calc="BS">⌫</button>
+      <button type="button" id="calc-copy-btn" class="calc-btn mem" data-calc="COPY">コピー</button>
+    </div>
+  </aside>
+
+  <!-- Floating Scratchpad Memo -->
+  <aside id="memo-panel" class="floating-panel memo-panel" hidden aria-label="計算用紙メモ">
+    <div id="memo-header" class="floating-header">
+      <span>計算用紙メモ（自動保存）</span>
+      <button type="button" id="memo-close-btn" class="floating-close" aria-label="計算メモを閉じる">×</button>
+    </div>
+    <div class="memo-body">
+      <textarea id="memo-textarea" class="memo-textarea" placeholder="T勘定・ボックス図・シュラッター図のメモに自由にお使いください..."></textarea>
+      <div class="memo-footer">
+        <span>内容はブラウザに自動保存されます</span>
+        <button type="button" id="memo-clear-btn" class="btn btn-ghost btn-sm">クリア</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="js/data/questions_shogyo.js" defer></script>
+  <script src="js/data/questions_kogyo.js" defer></script>
+  <script src="js/data/mock_exams.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/calculator.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
