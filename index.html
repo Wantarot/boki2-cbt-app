@@ -110,6 +110,17 @@
     </div>
   </aside>
 
+  <!-- In-App Confirmation Modal (Streamlit iframe safe) -->
+  <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-msg">
+    <div class="modal-card">
+      <p id="confirm-modal-msg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel-btn" class="btn btn-secondary">キャンセル</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/data/questions_shogyo.js" defer></script>
   <script src="js/data/questions_kogyo.js" defer></script>
   <script src="js/data/mock_exams.js" defer></script>

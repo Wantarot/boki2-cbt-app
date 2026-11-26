@@ -35,13 +35,17 @@
 
 ```text
 boki2-cbt-app/
+├── streamlit_app.py            # Streamlit エントリーポイント（HTML/CSS/JS自動インライン配信）
+├── requirements.txt            # Streamlit 依存パッケージ定義
+├── .streamlit/
+│   └── config.toml             # Streamlit テーマ・ツールバー設定
 ├── index.html                  # メインHTML（画面・フローティング電卓・計算メモ）
 ├── css/
 │   └── style.css               # デザインシステム・レスポンシブスタイル
 ├── js/
 │   ├── app.js                  # 試験エンジン・採点・UI制御
 │   ├── calculator.js           # 簿記用フローティング電卓
-│   ├── storage.js              # LocalStorage永続化管理
+│   ├── storage.js              # LocalStorage永続化管理（iframeフォールバック付き）
 │   └── data/
 │       ├── questions_shogyo.js # 商業簿記 分野別問題（15問）
 │       ├── questions_kogyo.js  # 工業簿記 分野別問題（12問）
@@ -54,13 +58,26 @@ boki2-cbt-app/
 
 ## 使い方
 
-### ローカルで開く
-リポジトリをクローンまたはダウンロードし、`index.html` をそのままブラウザで開くだけで動作します。
-
+### Streamlit で起動する（ローカル）
 ```bash
 git clone https://github.com/Wantarot/boki2-cbt-app.git
 cd boki2-cbt-app
-# ブラウザで index.html を開くか、ローカルサーバーを起動
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+### Streamlit Community Cloud に取り込んで公開する
+1. [Streamlit Community Cloud](https://share.streamlit.io/) に GitHub アカウントでログイン
+2. **Create app** → **Yup, I have an app** を選択
+3. 以下を指定して **Deploy!** をクリック：
+   - **Repository**: `Wantarot/boki2-cbt-app`
+   - **Branch**: `main`
+   - **Main file path**: `streamlit_app.py`
+
+### 静的HTMLとしてローカルで開く
+`index.html` をそのままブラウザで開くことでも動作します。
+
+```bash
 python3 -m http.server 8000
 ```
 

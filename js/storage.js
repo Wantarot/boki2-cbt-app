@@ -15,22 +15,26 @@
     }
   });
 
+  let memoryFallback = defaultState();
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
+      if (!raw) return Object.assign(defaultState(), memoryFallback);
       const parsed = JSON.parse(raw);
-      return Object.assign(defaultState(), parsed);
+      memoryFallback = Object.assign(defaultState(), parsed);
+      return memoryFallback;
     } catch (_) {
-      return defaultState();
+      return Object.assign(defaultState(), memoryFallback);
     }
   }
 
   function save(state) {
+    memoryFallback = state;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {
-      // Ignore storage quota errors
+      // Fallback to in-memory storage when localStorage is unavailable
     }
   }
 

@@ -861,6 +861,26 @@
     }
   }
 
+  let confirmCallback = null;
+
+  function showConfirmModal(message, onConfirm) {
+    const modal = document.getElementById('confirm-modal');
+    const msgEl = document.getElementById('confirm-modal-msg');
+    if (!modal || !msgEl) {
+      onConfirm();
+      return;
+    }
+    msgEl.textContent = message;
+    confirmCallback = onConfirm;
+    modal.hidden = false;
+  }
+
+  function closeConfirmModal() {
+    const modal = document.getElementById('confirm-modal');
+    if (modal) modal.hidden = true;
+    confirmCallback = null;
+  }
+
   function finishMockExam(autoSubmit) {
     const exam = state.mock.exam;
     if (!exam) return;
@@ -871,7 +891,8 @@
         unanswered > 0
           ? `未回答の問題が ${unanswered} 問あります。このまま試験を終了して採点しますか？`
           : '試験を終了して採点しますか？';
-      if (!window.confirm(msg)) return;
+      showConfirmModal(msg, () => finishMockExam(true));
+      return;
     }
 
     stopMockTimer();
@@ -959,12 +980,18 @@
     if (!target) return;
 
     if (target.dataset.nav) {
-      if (state.mock.active && target.dataset.nav !== 'mock') {
-        if (!window.confirm('CBT模擬試験の途中です。画面を移動するとタイマーが停止します。よろしいですか？')) return;
-        stopMockTimer();
-        state.mock.active = false;
+      const nextNav = target.dataset.nav;
+      if (state.mock.active && nextNav !== 'mock') {
+        showConfirmModal('CBT模擬試験の途中です。画面を移動するとタイマーが停止します。よろしいですか？', () => {
+          stopMockTimer();
+          state.mock.active = false;
+          state.view = nextNav;
+          render();
+          window.scrollTo({ top: 0 });
+        });
+        return;
       }
-      state.view = target.dataset.nav;
+      state.view = nextNav;
       render();
       window.scrollTo({ top: 0 });
       return;
@@ -1074,11 +1101,11 @@
     }
 
     if (target.dataset.resetAll) {
-      if (window.confirm('すべての学習履歴・模擬試験スコアを初期化します。よろしいですか？')) {
+      showConfirmModal('すべての学習履歴・模擬試験スコアを初期化します。よろしいですか？', () => {
         Storage.resetAll();
         state.practiceAnswers = {};
         render();
-      }
+      });
     }
   });
 
@@ -1166,11 +1193,31 @@
     });
 
     document.getElementById('memo-clear-btn').addEventListener('click', () => {
-      if (memoArea.value && window.confirm('計算メモをクリアしますか？')) {
+      if (!memoArea.value) return;
+      showConfirmModal('計算メモをクリアしますか？', () => {
         memoArea.value = '';
         Storage.saveMemo('global', '');
-      }
+      });
     });
+
+    const confirmOkBtn = document.getElementById('confirm-ok-btn');
+    const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+    const confirmModal = document.getElementById('confirm-modal');
+    if (confirmOkBtn) {
+      confirmOkBtn.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+    }
+    if (confirmCancelBtn) {
+      confirmCancelBtn.addEventListener('click', closeConfirmModal);
+    }
+    if (confirmModal) {
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+    }
 
     // Drag for memo panel
     const memoHeader = document.getElementById('memo-header');
@@ -1202,8 +1249,14 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function bootstrap() {
     initTools();
     render();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
 })();
